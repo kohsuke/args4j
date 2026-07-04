@@ -74,6 +74,9 @@ public class Config {
 	public static Config parse(InputSource xml) throws IOException, SAXException {
 		Config rv = new Config();
 		XMLReader reader = XMLReaderFactory.createXMLReader();
+		reader.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
+		reader.setFeature("http://xml.org/sax/features/external-general-entities", false);
+		reader.setFeature("http://xml.org/sax/features/external-parameter-entities", false);
 		ConfigHandler handler = rv.new ConfigHandler(rv);
 		reader.setContentHandler(handler);
 		reader.parse(xml);
