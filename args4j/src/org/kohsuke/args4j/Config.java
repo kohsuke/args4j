@@ -52,8 +52,8 @@ public class Config {
 				currentCE.method = attributes.getValue("method");
 				currentCE.name = attributes.getValue("name");
 				currentCE.usage = attributes.getValue("usage");
-				currentCE.multiValued = Boolean.getBoolean(attributes.getValue("multiValued"));
-				currentCE.required = Boolean.getBoolean(attributes.getValue("required"));
+				currentCE.multiValued = Boolean.parseBoolean(attributes.getValue("multiValued"));
+				currentCE.required = Boolean.parseBoolean(attributes.getValue("required"));
 				if (attributes.getValue("aliases") != null) {
 					currentCE.aliases = attributes.getValue("aliases").split(",");
 				} else {

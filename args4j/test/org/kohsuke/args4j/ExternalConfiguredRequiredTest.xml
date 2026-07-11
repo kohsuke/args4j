@@ -1,0 +1,3 @@
+<args>
+  <option field="recursive" name="-r" required="true" usage="a required flag"/>
+</args>
