@@ -20,7 +20,7 @@ public abstract class AnnotationImpl implements Annotation {
 
 		aliases = ce.aliases != null ? ce.aliases : new String[0];
 		if (ce.handler != null) {
-			handler = (Class<? extends OptionHandler>) Class.forName(ce.handler);
+			handler = (Class<? extends OptionHandler>) Class.forName(ce.handler, false, AnnotationImpl.class.getClassLoader());
 		} else {
 			handler = OptionHandler.class;
 		}

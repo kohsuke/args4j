@@ -81,7 +81,7 @@ public class XmlParser {
 				if (className.indexOf('.') < 0) {
 					className = "java.lang." + className;
 				}
-				paramTypes[i] = Class.forName(className);
+				paramTypes[i] = Class.forName(className, false, XmlParser.class.getClassLoader());
 			}
 			rv = bean.getClass().getMethod(methodName, paramTypes);
 		}
