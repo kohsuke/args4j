@@ -406,6 +406,7 @@ public class CmdLineParser {
     private class CmdLineImpl implements Parameters {
         private final String[] args;
         private int pos;
+        private String splitOptionName;
 
         CmdLineImpl( String[] args ) {
             this.args = args;
@@ -421,10 +422,14 @@ public class CmdLineParser {
         }
 
         private void proceed( int n ) {
+            splitOptionName = null;
             pos += n;
         }
 
         public String getParameter(int idx) throws CmdLineException {
+            // Handlers use -1 for the option name, even when the value shared its token.
+            if (idx == -1 && splitOptionName != null)
+                return splitOptionName;
 			if( pos+idx>=args.length || pos+idx<0 )
                 throw new CmdLineException(CmdLineParser.this, Messages.MISSING_OPERAND, getOptionName());
             return args[pos+idx];
@@ -442,6 +447,7 @@ public class CmdLineParser {
             if (pos < args.length && pos >= 0) {
                 int idx = args[pos].indexOf("=");
                 if (idx > 0) {
+                    splitOptionName = args[pos].substring(0, idx);
                     args[pos] = args[pos].substring(idx + 1);
                 }
             }
