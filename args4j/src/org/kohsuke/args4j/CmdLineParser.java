@@ -406,6 +406,7 @@ public class CmdLineParser {
     private class CmdLineImpl implements Parameters {
         private final String[] args;
         private int pos;
+        private String splitOptionName;
 
         CmdLineImpl( String[] args ) {
             this.args = args;
@@ -421,10 +422,14 @@ public class CmdLineParser {
         }
 
         private void proceed( int n ) {
+            splitOptionName = null;
             pos += n;
         }
 
         public String getParameter(int idx) throws CmdLineException {
+            // Handlers use -1 for the option name, even when the value shared its token.
+            if (idx == -1 && splitOptionName != null)
+                return splitOptionName;
 			if( pos+idx>=args.length || pos+idx<0 )
                 throw new CmdLineException(CmdLineParser.this, Messages.MISSING_OPERAND, getOptionName());
             return args[pos+idx];
@@ -438,10 +443,11 @@ public class CmdLineParser {
          * Used when the current token is of the form "-option=value",
          * to replace the current token by "value", as if this was given as two tokens "-option value"
          */
-        void splitToken() {
+        void splitToken(String optionName) {
             if (pos < args.length && pos >= 0) {
                 int idx = args[pos].indexOf("=");
                 if (idx > 0) {
+                    splitOptionName = optionName;
                     args[pos] = args[pos].substring(idx + 1);
                 }
             }
@@ -490,7 +496,8 @@ public class CmdLineParser {
                 boolean isKeyValuePair = arg.contains(parserProperties.getOptionValueDelimiter()) || arg.indexOf('=')!=-1;
 
                 // parse this as an option.
-                currentOptionHandler = isKeyValuePair ? findOptionHandler(arg) : findOptionByName(arg);
+                String optionName = isKeyValuePair ? extractOptionName(arg) : arg;
+                currentOptionHandler = findOptionByName(optionName);
 
                 if(currentOptionHandler==null) {
                     // TODO: insert dynamic handler processing
@@ -499,7 +506,7 @@ public class CmdLineParser {
 
                 // known option; skip its name
                 if (isKeyValuePair) {
-                    cmdLine.splitToken();
+                    cmdLine.splitToken(optionName);
                 } else {
                     cmdLine.proceed(1);
                 }
@@ -636,15 +643,16 @@ public class CmdLineParser {
     }
     
     private OptionHandler findOptionHandler(String name) {
+        return findOptionByName(extractOptionName(name));
+    }
+
+    private String extractOptionName(String name) {
         // Look for key/value pair first.
         int pos = name.indexOf(parserProperties.getOptionValueDelimiter());
         if (pos < 0) {
             pos = name.indexOf('=');    // historical compatibility fallback
         }
-        if (pos > 0) {
-            name = name.substring(0, pos);
-        }
-		return findOptionByName(name);
+        return pos > 0 ? name.substring(0, pos) : name;
     }
 
 	/**
