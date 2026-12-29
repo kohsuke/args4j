@@ -443,11 +443,11 @@ public class CmdLineParser {
          * Used when the current token is of the form "-option=value",
          * to replace the current token by "value", as if this was given as two tokens "-option value"
          */
-        void splitToken() {
+        void splitToken(String optionName) {
             if (pos < args.length && pos >= 0) {
                 int idx = args[pos].indexOf("=");
                 if (idx > 0) {
-                    splitOptionName = args[pos].substring(0, idx);
+                    splitOptionName = optionName;
                     args[pos] = args[pos].substring(idx + 1);
                 }
             }
@@ -496,7 +496,8 @@ public class CmdLineParser {
                 boolean isKeyValuePair = arg.contains(parserProperties.getOptionValueDelimiter()) || arg.indexOf('=')!=-1;
 
                 // parse this as an option.
-                currentOptionHandler = isKeyValuePair ? findOptionHandler(arg) : findOptionByName(arg);
+                String optionName = isKeyValuePair ? extractOptionName(arg) : arg;
+                currentOptionHandler = findOptionByName(optionName);
 
                 if(currentOptionHandler==null) {
                     // TODO: insert dynamic handler processing
@@ -505,7 +506,7 @@ public class CmdLineParser {
 
                 // known option; skip its name
                 if (isKeyValuePair) {
-                    cmdLine.splitToken();
+                    cmdLine.splitToken(optionName);
                 } else {
                     cmdLine.proceed(1);
                 }
@@ -642,15 +643,16 @@ public class CmdLineParser {
     }
     
     private OptionHandler findOptionHandler(String name) {
+        return findOptionByName(extractOptionName(name));
+    }
+
+    private String extractOptionName(String name) {
         // Look for key/value pair first.
         int pos = name.indexOf(parserProperties.getOptionValueDelimiter());
         if (pos < 0) {
             pos = name.indexOf('=');    // historical compatibility fallback
         }
-        if (pos > 0) {
-            name = name.substring(0, pos);
-        }
-		return findOptionByName(name);
+        return pos > 0 ? name.substring(0, pos) : name;
     }
 
 	/**

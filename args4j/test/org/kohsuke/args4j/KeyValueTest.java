@@ -31,6 +31,11 @@ public class KeyValueTest extends Args4JTestBase<KeyValue> {
     assertInvalidDouble("-d", "--string=bar", "-d", "abc");
   }
 
+  public void testInvalidValueWithCustomDelimiter() {
+    parser.getProperties().withOptionValueDelimiter(":=");
+    assertInvalidDouble("--double", "--double:=abc");
+  }
+
   private void assertInvalidDouble(String name, String... arguments) {
     try {
       parser.parseArgument(arguments);
