@@ -518,6 +518,18 @@ public class CmdLineParser {
             		argIndex++;
             }
         	int diff = currentOptionHandler.parseArguments(cmdLine);
+        	if (diff < 0 || (currentOptionHandler.option.isArgument() && diff == 0)) {
+        	    // An option handler may legitimately consume nothing (the option
+        	    // name was already consumed), but an argument handler must
+        	    // consume the token it was invoked for; otherwise a
+        	    // multi-valued argument would be retried on the same token
+        	    // forever. A negative count is never valid.
+        	    throw new IllegalStateException(
+        	        "Option handler " + currentOptionHandler.getClass().getName()
+        	        + " consumed " + diff + " arguments; an argument handler"
+        	        + " must consume at least one and no handler may return"
+        	        + " a negative count");
+        	}
         	cmdLine.proceed(diff);
         	present.add(currentOptionHandler);
         }
