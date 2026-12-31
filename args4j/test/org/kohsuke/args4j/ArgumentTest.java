@@ -4,6 +4,9 @@ import junit.framework.TestCase;
 
 import java.util.List;
 
+import org.kohsuke.args4j.spi.OptionHandler;
+import org.kohsuke.args4j.spi.Parameters;
+
 public class ArgumentTest extends TestCase {
     protected static class MultiValueHolder {
 		@Argument
@@ -63,5 +66,59 @@ public class ArgumentTest extends TestCase {
 			return;
 		}
 		fail("expected " + CmdLineException.class);
+	}
+
+	public static class ZeroProgressHandler extends OptionHandler<String> {
+		public ZeroProgressHandler(CmdLineParser parser, OptionDef option,
+				org.kohsuke.args4j.spi.Setter<? super String> setter) {
+			super(parser, option, setter);
+		}
+
+		@Override
+		public int parseArguments(Parameters params) throws CmdLineException {
+			setter.addValue(params.getParameter(0));
+			return 0;
+		}
+
+		@Override
+		public String getDefaultMetaVariable() {
+			return "VAL";
+		}
+	}
+
+	protected static class ZeroProgressMultiValueHolder {
+		@Argument(handler = ZeroProgressHandler.class)
+		public List<String> things;
+	}
+
+	public void testZeroProgressMultiValuedArgumentFailsFast() throws Exception {
+		ZeroProgressMultiValueHolder holder = new ZeroProgressMultiValueHolder();
+		CmdLineParser parser = new CmdLineParser(holder);
+
+		try {
+			parser.parseArgument(new String[] { "one" });
+			fail("expected " + IllegalStateException.class);
+		} catch (IllegalStateException e) {
+			// the handler ran once, not in a loop
+			assertEquals(1, holder.things.size());
+		}
+	}
+
+	protected static class BooleanOptionHolder {
+		@Option(name = "-b")
+		public boolean b;
+
+		@Argument
+		public List<String> things;
+	}
+
+	public void testBooleanOptionStillConsumesNothing() throws Exception {
+		BooleanOptionHolder holder = new BooleanOptionHolder();
+		CmdLineParser parser = new CmdLineParser(holder);
+		parser.parseArgument(new String[] { "-b", "one" });
+
+		assertTrue(holder.b);
+		assertEquals(1, holder.things.size());
+		assertEquals("one", holder.things.get(0));
 	}
 }

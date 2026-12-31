@@ -61,7 +61,9 @@ public abstract class OptionHandler<T> {
      *
      * @return
      *      The number of arguments consumed. (For example, returns {@code 0}
-     *      if this option doesn't take any parameters.)
+     *      if this option doesn't take any parameters.) A handler for an
+     *      {@link org.kohsuke.args4j.Argument} must consume at least one
+     *      argument, and the returned count must never be negative.
      */
     public abstract int parseArguments( Parameters params ) throws CmdLineException;
 
