@@ -61,8 +61,10 @@ public class StringArrayOptionHandler extends OptionHandler<String> {
 				break;
 			}
 
-            for (String p : param.split(" ")) {
-                setter.addValue(p);
+            for (String p : param.trim().split("\\s+")) {
+                if (!p.isEmpty()) {
+                    setter.addValue(p);
+                }
             }
 		}
 
