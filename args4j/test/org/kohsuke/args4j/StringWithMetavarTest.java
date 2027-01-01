@@ -41,6 +41,12 @@ public class StringWithMetavarTest extends Args4JTestBase<StringWithMetavar> {
         }
     }
 
+    public void testCustomDelimiterValue() throws Exception {
+        parser.getProperties().withOptionValueDelimiter(":");
+        parser.parseArgument("-str:value");
+        assertEquals("value", testObject.str);
+    }
+
     private String getSingleLineUsage() {
         StringWriter buffer = new StringWriter();
         parser.printSingleLineUsage(buffer, null);
