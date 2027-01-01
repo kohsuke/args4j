@@ -45,6 +45,9 @@ public class CmdLineParser {
      */
     private final List<OptionHandler> arguments = new ArrayList<OptionHandler>();
 
+    // A handler's getter reflects the supplied value even across parseArgument calls.
+    private final Set<OptionHandler> parsedHandlers = new HashSet<OptionHandler>();
+
     private boolean parsingOptions = true;
     private OptionHandler currentOptionHandler = null;
 
@@ -354,7 +357,8 @@ public class CmdLineParser {
     }
 
     private String createDefaultValuePart(OptionHandler handler) {
-        if (parserProperties.getShowDefaults() && !handler.option.required() && handler.setter instanceof Getter) {
+        if (parserProperties.getShowDefaults() && !handler.option.required()
+                && handler.setter instanceof Getter && !parsedHandlers.contains(handler)) {
             String v = handler.printDefaultValue();
             if (v!=null)
                 return " " + Messages.DEFAULT_VALUE.format(v);
@@ -520,6 +524,7 @@ public class CmdLineParser {
         	int diff = currentOptionHandler.parseArguments(cmdLine);
         	cmdLine.proceed(diff);
         	present.add(currentOptionHandler);
+                parsedHandlers.add(currentOptionHandler);
         }
 
         // check whether a help option is set

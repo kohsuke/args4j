@@ -13,6 +13,27 @@ public class DefaultOptionTest extends Args4JTestBase<DefaultOption> {
         return new DefaultOption();
     }
     
+    public void testUsageAfterParseError() {
+        try {
+            parser.parseArgument("-str", "supplied", "-unknown");
+            fail("Expected an unknown option");
+        } catch (CmdLineException expected) {
+            assertEquals("supplied", testObject.str);
+            String usage = String.join("\n", getUsageMessage());
+            assertFalse(usage.contains("supplied"));
+            assertTrue(usage.contains("set a string"));
+            assertTrue(usage.contains("(default: BEER)"));
+        }
+    }
+
+    public void testUsageAfterParserReuse() throws CmdLineException {
+        parser.parseArgument("-req", "one", "-noDefaultReq", "two", "-strArray", "supplied");
+        parser.parseArgument("-req", "three", "-noDefaultReq", "four");
+        String usage = String.join("\n", getUsageMessage());
+        assertFalse(usage.contains("supplied"));
+        assertTrue(usage.contains("(default: pretty string)"));
+    }
+
     public void testParseArgumentWithEmptyArgs() throws IOException, CmdLineException {
         
         String usageMessage[] = getUsageMessage();
