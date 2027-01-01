@@ -38,6 +38,10 @@ public class MultiPathOptionHandlerTest extends TestCase {
     public void testSeperatedPathSuccess() throws Exception {
         testParse(TEST_1, PATH_1, PATH_2);
     }
+    public void testTrailingSeparatorKeepsEmptyPath() throws Exception {
+        testParse(TEST_1 + PSPRTR, PATH_1, PATH_2, "");
+    }
+
     public void testDualParseSeperatedPathSuccess() throws Exception {
         CollectorSetter collectorSetter = new CollectorSetter();
         MultiPathOptionHandler handler = new MultiPathOptionHandler(null, null, collectorSetter);

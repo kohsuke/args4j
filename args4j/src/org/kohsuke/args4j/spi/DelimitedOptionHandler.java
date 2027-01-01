@@ -32,7 +32,7 @@ public abstract class DelimitedOptionHandler<T> extends OptionHandler<T> {
     @Override
     public int parseArguments(Parameters params) throws CmdLineException {
         String full = params.getParameter(0);
-        String[] delimitedStrs = full.split(delimiter);
+        String[] delimitedStrs = full.split(delimiter, -1);
         for (String delimitedStr : delimitedStrs) {
             setter.addValue(individualOptionHandler.parse(delimitedStr));
         }
