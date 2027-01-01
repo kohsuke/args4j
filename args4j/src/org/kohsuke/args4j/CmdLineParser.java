@@ -440,9 +440,16 @@ public class CmdLineParser {
          */
         void splitToken() {
             if (pos < args.length && pos >= 0) {
-                int idx = args[pos].indexOf("=");
+                String delimiter = parserProperties.getOptionValueDelimiter();
+                int idx = args[pos].indexOf(delimiter);
                 if (idx > 0) {
-                    args[pos] = args[pos].substring(idx + 1);
+                    args[pos] = args[pos].substring(idx + delimiter.length());
+                } else {
+                    // '=' is for historical compatibility fallback
+                    idx = args[pos].indexOf("=");
+                    if (idx > 0) {
+                        args[pos] = args[pos].substring(idx + 1);
+                    }
                 }
             }
         }
