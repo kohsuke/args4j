@@ -28,6 +28,22 @@ public class StringArrayOptionHandlerTest extends TestCase {
         private String rest[];
     }
 
+    private static class ArrayBean {
+
+        @Option(name = "-opt", handler = StringArrayOptionHandler.class)
+        private String stringArray[];
+    }
+
+    public void testIrregularSpacing() throws Exception {
+
+        ArrayBean bean = new ArrayBean();
+
+        CmdLineParser parser = new CmdLineParser(bean);
+        parser.parseArgument("-opt", " a  b\tc ");
+
+        Assert.assertEquals(Arrays.asList("a", "b", "c"), Arrays.asList(bean.stringArray));
+    }
+
     public void testParseWithDefault() throws Exception {
 
         TestBean bean = new TestBean();
