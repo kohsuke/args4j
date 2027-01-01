@@ -22,8 +22,9 @@ public class UuidOptionHandler extends
 	@Override
 	protected UUID parse(String argument) throws CmdLineException {
 		try {
-            if (argument.startsWith("{"))   argument=argument.substring(1);
-            if (argument.endsWith("}"))   argument=argument.substring(0,argument.length()-1);
+            if (argument.startsWith("{") && argument.endsWith("}")
+                    && argument.length() > 1)
+                argument = argument.substring(1, argument.length()-1);
 			return UUID.fromString(argument);
 		} catch (IllegalArgumentException e) {
 			throw new CmdLineException(owner,
