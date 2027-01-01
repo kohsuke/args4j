@@ -51,6 +51,20 @@ public class MapOptionHandler extends OptionHandler<Map<?,?>> {
      * Creates a new instance of the collection.
      */
     protected Map createNewCollection(Class<? extends Map> type) {
+        if (type != null && !type.isInterface()
+                && !java.lang.reflect.Modifier.isAbstract(type.getModifiers())) {
+            try {
+                return type.getDeclaredConstructor().newInstance();
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalArgumentException(
+                        "Cannot instantiate map type " + type.getName(), e);
+            }
+        }
+        if (type != null
+                && (java.util.SortedMap.class.isAssignableFrom(type)
+                        || java.util.NavigableMap.class.isAssignableFrom(type))) {
+            return new java.util.TreeMap();
+        }
         return new HashMap();
     }
 
