@@ -329,8 +329,11 @@ public class CmdLineParser {
 
     	// What is the width of the two data columns
         int totalUsageWidth = parserProperties.getUsageWidth();
-    	int widthMetadata = Math.min(len, (totalUsageWidth - 4) / 2);
-    	int widthUsage    = totalUsageWidth - 4 - widthMetadata;
+        // Very small widths would make a column width zero or negative,
+        // which wrapLines cannot make progress with. Keep each column at
+        // least one character wide so printUsage always terminates.
+    	int widthMetadata = Math.max(1, Math.min(len, (totalUsageWidth - 4) / 2));
+    	int widthUsage    = Math.max(1, totalUsageWidth - 4 - widthMetadata);
 
         String defaultValuePart = createDefaultValuePart(handler);
         
@@ -374,7 +377,9 @@ public class CmdLineParser {
      * @param maxLength  maximum length for the resulting parts
      * @return list of all wrapped parts
      */
-    private List<String> wrapLines(String line, final int maxLength) {
+    private List<String> wrapLines(String line, int maxLength) {
+        // A non-positive width can never consume any input.
+        maxLength = Math.max(1, maxLength);
     	List<String> rv = new ArrayList<String>();
         for (String restOfLine : line.split("\\n")) {
             while (restOfLine.length() > maxLength) {

@@ -22,6 +22,16 @@ public class PrintUsageTest extends Args4JTestBase {
 		}
 	}
 
+	public void testTinyUsageWidthTerminates() {
+		// Widths below 6 used to give a zero or negative column width:
+		// printUsage either looped forever or threw
+		// StringIndexOutOfBoundsException.
+		for (int width = 0; width < 6; width++) {
+			parser.setUsageWidth(width);
+			assertTrue(getUsageMessage().length > 0);
+		}
+	}
+
 	public void testTooSmallLength() {
 		String[] args = { "-wrong" };
 		try {
